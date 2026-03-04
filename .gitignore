@@ -1,0 +1,27 @@
+# 環境変数（絶対にGitに入れない！）
+.env
+
+# Node.jsの依存ライブラリ
+node_modules/
+
+# TypeScriptのビルド成果物
+dist/
+
+# SQLiteのデータベースファイル（サーバーごとの設定が入るため）
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# デバッグ用の一時ファイル
+*.wav
+*.mp3
+
+# エディタ・OS固有のファイル
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# ログ
+*.log
+npm-debug.log*
