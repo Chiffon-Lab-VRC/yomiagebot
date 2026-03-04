@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yomiagebot Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF7B54;
+            --secondary: #FFB26B;
+            --background: #2D2727;
+            --surface: rgba(255, 255, 255, 0.05);
+            --text-main: #FFFFFF;
+            --text-muted: #BDBDBD;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--background) 0%, #1A1A1A 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: -webkit-linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        input[type="text"],
+        select,
+        input[type="range"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(255, 123, 84, 0.3);
+        }
+
+        option {
+            background-color: var(--background);
+            color: var(--text-main);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 123, 84, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .range-value {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        #notification {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border: 1px solid #F44336;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(255, 123, 84, 0.5);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="glass-card">
+            <h1>Yomiagebot</h1>
+            <p class="subtitle">ガウッ！設定コンソールだよ！</p>
+
+            <div id="notification"></div>
+
+            <div class="form-group">
+                <label for="guildId">サーバー(Guild) ID</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="guildId" placeholder="DiscordのサーバーIDを入力">
+                    <button class="btn" style="width: auto; margin-top: 0; padding: 12px 20px;"
+                        onclick="loadAllData()">読込</button>
+                    <!-- ログアウトボタン追加 -->
+                    <button class="btn" style="width: auto; margin-top: 0; padding: 12px 20px; background: #666;"
+                        onclick="logout()">ログアウト</button>
+                </div>
+            </div>
+
+            <hr style="border: 0; height: 1px; background: rgba(255,255,255,0.1); margin: 2rem 0;">
+
+            <div id="mainArea" style="opacity: 0.5; pointer-events: none; transition: opacity 0.3s;">
+
+                <!-- タブメニュー -->
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn tab-btn active" style="margin-top:0;"
+                        onclick="switchTab('globalSettings')">全体設定</button>
+                    <button class="btn tab-btn" style="margin-top:0; background: #444;"
+                        onclick="switchTab('userSettings')">ユーザー別設定</button>
+                    <button class="btn tab-btn" style="margin-top:0; background: #444;"
+                        onclick="switchTab('dictSettings')">辞書設定</button>
+                </div>
+
+                <!-- 全体設定タブ -->
+                <div id="globalSettings" class="tab-content">
+                    <h3>サーバー全体の設定</h3>
+                    <div class="form-group">
+                        <label for="speakerId">話者 (Speaker)</label>
+                        <select id="speakerId"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voiceSpeed">読み上げ速度: <span id="speedVal"
+                                style="color:var(--text-main);">1.0</span></label>
+                        <input type="range" id="voiceSpeed" min="0.50" max="2.00" step="0.05" value="1.0"
+                            oninput="document.getElementById('speedVal').innerText=this.value">
+                        <div class="range-value">0.5 (遅い) - 2.0 (速い)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voicePitch">声のピッチ: <span id="pitchVal"
+                                style="color:var(--text-main);">0.0</span></label>
+                        <input type="range" id="voicePitch" min="-0.15" max="0.15" step="0.01" value="0.0"
+                            oninput="document.getElementById('pitchVal').innerText=this.value">
+                        <div class="range-value">-0.15 (低い) - 0.15 (高い)</div>
+                    </div>
+
+                    <button class="btn" onclick="saveGlobalSettings()">全体設定を保存する</button>
+                </div>
+
+                <!-- ユーザー別設定タブ -->
+                <div id="userSettings" class="tab-content" style="display: none;">
+                    <h3>ユーザー別設定の追加・更新</h3>
+                    <div class="form-group">
+                        <label for="u_userId">ユーザーID</label>
+                        <input type="text" id="u_userId" placeholder="DiscordのユーザーID">
+                    </div>
+                    <div class="form-group">
+                        <label for="u_speakerId">話者</label>
+                        <select id="u_speakerId"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="u_voiceSpeed">読み上げ速度: <span id="u_speedVal"
+                                style="color:var(--text-main);">1.0</span></label>
+                        <input type="range" id="u_voiceSpeed" min="0.50" max="2.00" step="0.05" value="1.0"
+                            oninput="document.getElementById('u_speedVal').innerText=this.value">
+                    </div>
+                    <div class="form-group">
+                        <label for="u_voicePitch">声のピッチ: <span id="u_pitchVal"
+                                style="color:var(--text-main);">0.0</span></label>
+                        <input type="range" id="u_voicePitch" min="-0.15" max="0.15" step="0.01" value="0.0"
+                            oninput="document.getElementById('u_pitchVal').innerText=this.value">
+                    </div>
+                    <button class="btn" onclick="saveUserSettings()">このユーザーの設定を保存</button>
+
+                    <h4 style="margin-top: 20px;">登録済みユーザー</h4>
+                    <ul id="userList" style="list-style: none; padding: 0;"></ul>
+                </div>
+
+                <!-- 辞書設定タブ -->
+                <div id="dictSettings" class="tab-content" style="display: none;">
+                    <h3>辞書への追加・更新</h3>
+                    <div class="form-group">
+                        <label for="d_word">単語</label>
+                        <input type="text" id="d_word" placeholder="例: 雲嶽山">
+                    </div>
+                    <div class="form-group">
+                        <label for="d_reading">読み</label>
+                        <input type="text" id="d_reading" placeholder="例: うんがくざん">
+                    </div>
+                    <button class="btn" onclick="saveDictionary()">辞書に登録</button>
+
+                    <h4 style="margin-top: 20px;">登録済み単語</h4>
+                    <ul id="dictList" style="list-style: none; padding: 0;"></ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let speakersHtml = '';
+
+        // ログアウト処理
+        function logout() {
+            document.cookie = 'token=; Max-Age=0; path=/;';
+            window.location.href = '/login';
+        }
+
+        // タブ切り替え
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.style.background = '#444';
+                btn.classList.remove('active');
+            });
+            event.target.style.background = 'linear-gradient(45deg, var(--primary), var(--secondary))';
+            event.target.classList.add('active');
+        }
+
+        async function loadSpeakers() {
+            try {
+                const res = await fetch('/api/speakers');
+                const speakers = await res.json();
+
+                let options = '';
+                speakers.forEach(speaker => {
+                    speaker.styles.forEach(style => {
+                        options += `<option value="${style.id}">${speaker.name} (${style.name})</option>`;
+                    });
+                });
+                speakersHtml = options;
+                document.getElementById('speakerId').innerHTML = options;
+                document.getElementById('u_speakerId').innerHTML = options;
+            } catch (e) {
+                console.error("話者情報の取得に失敗しました", e);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadSpeakers);
+
+        async function loadAllData() {
+            const guildId = document.getElementById('guildId').value.trim();
+            if (!guildId) {
+                showNotification('サーバーIDを入力してください！', false);
+                return;
+            }
+
+            try {
+                // 全体設定
+                const resGlobal = await fetch(`/api/settings/${guildId}`);
+                if (resGlobal.ok) {
+                    const settings = await resGlobal.json();
+                    document.getElementById('speakerId').value = settings.voice_speaker_id;
+                    document.getElementById('voiceSpeed').value = settings.voice_speed;
+                    document.getElementById('speedVal').innerText = settings.voice_speed;
+                    document.getElementById('voicePitch').value = settings.voice_pitch;
+                    document.getElementById('pitchVal').innerText = settings.voice_pitch;
+                }
+
+                await fetchUserSettings(guildId);
+                await fetchDictionaries(guildId);
+
+                // UI有効化
+                const area = document.getElementById('mainArea');
+                area.style.opacity = '1';
+                area.style.pointerEvents = 'auto';
+
+                showNotification('データを読み込みました！', true);
+            } catch (e) {
+                showNotification('データの読み込みに失敗しました！', false);
+            }
+        }
+
+        async function saveGlobalSettings() {
+            const guildId = document.getElementById('guildId').value.trim();
+            const payload = {
+                voice_speaker_id: document.getElementById('speakerId').value,
+                voice_speed: document.getElementById('voiceSpeed').value,
+                voice_pitch: document.getElementById('voicePitch').value
+            };
+            await postData(`/api/settings/${guildId}`, payload, '全体設定');
+        }
+
+        // ==========================
+        // ユーザー別設定関連
+        // ==========================
+        async function fetchUserSettings(guildId) {
+            const res = await fetch(`/api/usersettings/${guildId}`);
+            const users = await res.json();
+            const list = document.getElementById('userList');
+            list.innerHTML = '';
+            users.forEach(u => {
+                const li = document.createElement('li');
+                li.style.background = 'rgba(0,0,0,0.3)';
+                li.style.margin = '5px 0';
+                li.style.padding = '10px';
+                li.style.borderRadius = '5px';
+                li.innerHTML = `ユーザー: ${u.user_id} | 話者ID: ${u.voice_speaker_id} | 速度: ${u.voice_speed} | ピッチ: ${u.voice_pitch} 
+                                <button class="btn" style="width:auto; padding:5px 10px; margin:0; float:right; background:#F44336;" onclick="deleteUserSettings('${u.user_id}')">削除</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        async function saveUserSettings() {
+            const guildId = document.getElementById('guildId').value.trim();
+            const userId = document.getElementById('u_userId').value.trim();
+            if (!userId) return showNotification('ユーザーIDが必要です', false);
+
+            const payload = {
+                user_id: userId,
+                voice_speaker_id: document.getElementById('u_speakerId').value,
+                voice_speed: document.getElementById('u_voiceSpeed').value,
+                voice_pitch: document.getElementById('u_voicePitch').value
+            };
+            const success = await postData(`/api/usersettings/${guildId}`, payload, 'ユーザー設別定');
+            if (success) fetchUserSettings(guildId);
+        }
+
+        async function deleteUserSettings(userId) {
+            if (!confirm('削除しますか？')) return;
+            const guildId = document.getElementById('guildId').value.trim();
+            const res = await fetch(`/api/usersettings/${guildId}/${userId}`, { method: 'DELETE' });
+            if (res.ok) {
+                showNotification('削除しました', true);
+                fetchUserSettings(guildId);
+            }
+        }
+
+        // ==========================
+        // 辞書設定関連
+        // ==========================
+        async function fetchDictionaries(guildId) {
+            const res = await fetch(`/api/dictionaries/${guildId}`);
+            const dicts = await res.json();
+            const list = document.getElementById('dictList');
+            list.innerHTML = '';
+            dicts.forEach(d => {
+                const li = document.createElement('li');
+                li.style.background = 'rgba(0,0,0,0.3)';
+                li.style.margin = '5px 0';
+                li.style.padding = '10px';
+                li.style.borderRadius = '5px';
+                li.innerHTML = `<strong>${d.word}</strong> → ${d.reading}
+                                <button class="btn" style="width:auto; padding:5px 10px; margin:0; float:right; background:#F44336;" onclick="deleteDictionary('${d.word}')">削除</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        async function saveDictionary() {
+            const guildId = document.getElementById('guildId').value.trim();
+            const word = document.getElementById('d_word').value.trim();
+            const reading = document.getElementById('d_reading').value.trim();
+            if (!word || !reading) return showNotification('単語と読みが必要です', false);
+
+            const payload = { word, reading };
+            const success = await postData(`/api/dictionaries/${guildId}`, payload, '辞書');
+            if (success) fetchDictionaries(guildId);
+        }
+
+        async function deleteDictionary(word) {
+            if (!confirm('削除しますか？')) return;
+            const guildId = document.getElementById('guildId').value.trim();
+            const res = await fetch(`/api/dictionaries/${guildId}/${encodeURIComponent(word)}`, { method: 'DELETE' });
+            if (res.ok) {
+                showNotification('削除しました', true);
+                fetchDictionaries(guildId);
+            }
+        }
+
+        // ==========================
+        // ユーティリティ
+        // ==========================
+        async function postData(url, data, name) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showNotification(`${name}を保存しました！ガウッ！`, true);
+                    return true;
+                } else {
+                    throw new Error('Save failed');
+                }
+            } catch (e) {
+                showNotification(`${name}の保存に失敗しました！`, false);
+                return false;
+            }
+        }
+
+        function showNotification(message, isSuccess) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.className = isSuccess ? 'success' : 'error';
+            notif.style.display = 'block';
+            setTimeout(() => notif.style.display = 'none', 3000);
+        }
+    </script>
+</body>
+
+</html>
